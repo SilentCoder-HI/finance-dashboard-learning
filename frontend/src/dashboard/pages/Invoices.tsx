@@ -1,6 +1,18 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SortingState } from "@tanstack/react-table";
-import { Box, Button, Chip, Paper, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Chip,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from "@mui/material";
 import {
   columnFilteringFeature,
   columnVisibilityFeature,
@@ -15,11 +27,13 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
+import { Edit } from "lucide-react";
 
 import { useAppSelector } from "../../store";
-import { getInvoicesByCompany, getSuperUserData } from "@Data/data";
 import { MetricCard } from "@Components/ui/cards";
 import { hasPermission } from "../../types";
+import { fetchCompanyInvoices } from "../../services/userService";
+import ManageInvoicesModal from "@Components/ManageInvociesModal"
 
 const features = tableFeatures({
   columnVisibilityFeature,
@@ -34,60 +48,124 @@ const features = tableFeatures({
 
 const columnHelper = createColumnHelper<any, any>();
 
+const STATUS_COLOR_MAP = {
+  paid: "success",
+  pending: "secondary",
+  overdue: "error",
+  draft: "info",
+  cancelled: "warning",
+} as const;
+
 export function Invoices() {
   const user = useAppSelector((state) => state.auth.user);
-  const access = hasPermission(user?.permissions ?? [], "invoice:read")
-  console.log(access)
+  const access = hasPermission(user?.permissions ?? [], "invoice:read");
 
+  const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
+  const [invoices, setInvoices] = useState<any[]>([]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
   const [sorting, setSorting] = useState<SortingState>([]);
 
-  const invoices = useMemo(() => {
-    if (!user) return [];
-    if (user.role === "superadmin") return getSuperUserData().invoices;
-    if (!user.companyId) return [];
-    return getInvoicesByCompany(String(user.companyId));
-  }, [user]);
+  const isMountedRef = useRef(true);
 
-  const data = useMemo(() => invoices, [invoices]);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const [revenueStats, setRevenueStats] = useState("");
+  const [totalInvoice, setTotalInvoice] = useState("");
+  const [all_customer_length, setAllCustomerLength] = useState("");
+
+  const loadInvoices = useCallback(async () => {
+    try {
+      const data = await fetchCompanyInvoices();
+      setInvoices(data?.Invoice ? data.Invoice : []);
+      setRevenueStats(data?.RevenueStats ?? null);
+      setTotalInvoice(data?.TotalInvoice ?? 0);
+      setAllCustomerLength(data?.Customer ?? 0);
+    } catch (error) {
+      console.error("Failed to fetch invoices:", error);
+      if (isMountedRef.current) {
+        setInvoices([]);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    // if (!user || (user.role !== "superadmin" && !user.companyId)) {
+    //   setInvoices([]);
+    //   return;
+    // }
+
+    loadInvoices();
+  }, [user, loadInvoices]);
+
+  const data = useMemo(() => {
+    if (!user || !access) return [];
+    return invoices;
+  }, [user, access, invoices]);
 
   const columns = useMemo(
     () => [
       columnHelper.accessor("invoiceNumber", { header: "Invoice ID" }),
-      columnHelper.accessor("issueDate", { header: "Issue Date" }),
-      columnHelper.accessor("dueDate", { header: "Due Date" }),
+      columnHelper.accessor("issueDate", {
+        header: "Issue Date",
+        cell: (info) =>
+          info.getValue()
+            ? new Date(info.getValue()).toLocaleDateString("en-US")
+            : "-",
+      }),
+      columnHelper.accessor("dueDate", {
+        header: "Due Date",
+        cell: (info) =>
+          info.getValue()
+            ? new Date(info.getValue()).toLocaleDateString("en-US")
+            : "-",
+      }),
       columnHelper.accessor("customerName", { header: "Customer" }),
       columnHelper.accessor("description", { header: "Description" }),
       columnHelper.accessor("amount", {
         header: "Amount",
-        cell: (info) => `$${Number(info.getValue()).toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
+        cell: (info) =>
+          `$${Number(info.getValue() ?? 0).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+          })}`,
       }),
       columnHelper.accessor("paidAmount", {
         header: "Paid",
-        cell: (info) => `$${Number(info.getValue()).toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
+        cell: (info) =>
+          `$${Number(info.getValue() ?? 0).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+          })}`,
       }),
-      columnHelper.accessor('status', {
-        header: 'Status',
+      columnHelper.accessor("status", {
+        header: "Status",
         cell: (info) => {
-          const status = info.getValue();
-          let color: 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning' = 'default';
-
-          if (status === 'paid') color = 'success';
-          else if (status === 'pending') color = 'secondary';
-          else if (status === 'overdue') color = 'error';
-          else if (status === 'draft') color = 'info';
-          else if (status === 'cancelled') color = 'warning';
+          const status = info.getValue() as keyof typeof STATUS_COLOR_MAP;
+          const color = STATUS_COLOR_MAP[status] ?? "default";
 
           return (
             <Chip
               label={status}
               color={color}
               size="small"
-              sx={{ textTransform: 'capitalize' }}
+              sx={{ textTransform: "capitalize" }}
             />
           );
         },
+      }),
+      columnHelper.display({
+        id: "Manage",
+        header: "Manage",
+        cell: ({ row }) => (
+          <Edit
+            className="text-blue-400 cursor-pointer hover:text-red-500"
+            onClick={() => setSelectedInvoice(row.original)}
+          />
+        ),
       }),
     ],
     []
@@ -107,22 +185,44 @@ export function Invoices() {
 
   return (
     <Box sx={{ p: 4 }}>
-      <Box sx={{ mb: 2, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
-        <Typography variant="h4" sx={{ fontWeight: 700 }}>Invoices ({data.length})</Typography>
-        <TextField size="small" value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} placeholder="Search" />
+      <Box
+        sx={{
+          mb: 2,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 2,
+          flexWrap: "wrap",
+        }}
+      >
+        <Typography variant="h4" sx={{ fontWeight: 700 }}>
+          Invoices
+        </Typography>
+        <TextField
+          size="small"
+          value={globalFilter}
+          onChange={(e) => setGlobalFilter(e.target.value)}
+          placeholder="Search"
+        />
       </Box>
+
       <Box className="grid grid-cols-3 gap-9 my-10">
-        <MetricCard design=" p-5" title="Total Rev" value="2" accent="balck"/>
-        <MetricCard design=" p-5" title="Total Rev" value="2" accent="balck"/>
-        <MetricCard design=" p-5" title="Total Rev" value="2" accent="balck"/>
+        <MetricCard design=" p-5" title="Total Rev" value={revenueStats} accent="black" />
+        <MetricCard design=" p-5" title="Total Invoices" value={totalInvoice} accent="black" />
+        <MetricCard design=" p-5" title="Total Customer" value={all_customer_length} accent="black" />
       </Box>
+
       <Paper variant="outlined" sx={{ overflow: "hidden" }}>
         <Table size="small">
           <TableHead>
             {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id}>
                 {hg.headers.map((h) => (
-                  <TableCell key={h.id} onClick={h.column.getToggleSortingHandler()} sx={{ fontWeight: 700, cursor: "pointer" }}>
+                  <TableCell
+                    key={h.id}
+                    onClick={h.column.getToggleSortingHandler()}
+                    sx={{ fontWeight: 700, cursor: "pointer" }}
+                  >
                     {flexRender(h.column.columnDef.header, h.getContext())}
                   </TableCell>
                 ))}
@@ -130,21 +230,53 @@ export function Invoices() {
             ))}
           </TableHead>
           <TableBody>
-            {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                ))}
+            {table.getRowModel().rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={columns.length} align="center" sx={{ py: 3 }}>
+                  <Typography>No Invoice Data Found</Typography>
+                </TableCell>
               </TableRow>
-            ))}
+            ) : (
+              table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id}>
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </Paper>
+
       <Box sx={{ mt: 2, display: "flex", justifyContent: "space-between" }}>
-        <Button onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>Previous</Button>
-        <Typography>Page {table.state.pagination.pageIndex + 1} of {Math.max(table.getPageCount(), 1)}</Typography>
-        <Button onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>Next</Button>
+        <Button
+          onClick={() => table.previousPage()}
+          disabled={!table.getCanPreviousPage()}
+        >
+          Previous
+        </Button>
+        <Typography>
+          Page {table.state.pagination.pageIndex + 1} of{" "}
+          {Math.max(table.getPageCount(), 1)}
+        </Typography>
+        <Button
+          onClick={() => table.nextPage()}
+          disabled={!table.getCanNextPage()}
+        >
+          Next
+        </Button>
       </Box>
+
+      {selectedInvoice && (
+        <ManageInvoicesModal
+          invoice={selectedInvoice}
+          onClose={() => setSelectedInvoice(null)}
+          onSaved={loadInvoices}
+        />
+      )}
     </Box>
   );
 }

@@ -1,9 +1,8 @@
 
 import { Box } from '@mui/material'
 import { useAppSelector } from '../../store/store'
-import { alluser } from '../../data/userData'
-import { invoices } from '../../data/invoices'
-
+const alluser: any[] = [];
+const invoices: any[] = [];
 // Layout only: Box components, theme colors, static placeholder text.
 // Replace the placeholders with your own data/logic.
 
@@ -58,7 +57,7 @@ export default function Profile() {
     const overDue = userinvoice.filter((state) => state.status == "Overdue").reduce((sum, invoice) => sum + invoice.amount, 0)
     const draft = userinvoice.filter((state) => state.status == "Draft").reduce((sum, invoice) => sum + invoice.amount, 0)
 
-    const logo = user.profile.fullName.split('').map(word => word.charAt(0)).join().substring(0, 1)
+    const logo = user.profile.fullName.split('').map((word: string) => word.charAt(0)).join().substring(0, 1)
     return (
         <Box sx={{ maxWidth: 880, mx: 'auto', p: { xs: 2, md: 5 } }}>
             {/* Main card */}

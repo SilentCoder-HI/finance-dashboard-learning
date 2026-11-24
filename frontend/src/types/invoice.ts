@@ -7,3 +7,8 @@ export interface Invoice {
   amount: number;
   status: InvoiceStatus;
 }
+
+export type FetchCompanyInvoicesParams = {
+  page?: number;
+  limit?: number;
+};

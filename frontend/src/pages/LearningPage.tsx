@@ -8,7 +8,7 @@ import { Day7LearningPage } from "./day7";
 import { Day9LearningPage } from "./day9";
 import { Day10LearningPage } from "./day10";
 import { Day11LearningPage } from "./day11";
-
+import { Day12LearningPage } from "./day12";
 export default function LearningPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-10 px-4 py-8">
@@ -22,6 +22,6 @@ export default function LearningPage() {
       <Day9LearningPage />
       <Day10LearningPage />
       <Day11LearningPage />
-    </div>
+      <Day12LearningPage />    </div>
   );
 }

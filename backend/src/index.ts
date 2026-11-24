@@ -6,6 +6,7 @@ import { connectDB } from "./db/db.js";
 import routerCompany from "./modules/company/company.routes.js";
 import routerUsers from "./modules/users/users.routes.js";
 import cookieParser from "cookie-parser";
+import routerInvoices from "./modules/Invoices/Invoices.route.js";
 
 const app = express()
 const port = 2000
@@ -20,6 +21,7 @@ app.get('/', (req: Request, res: Response) => {
 })
 
 app.use("/api/companies/",routerCompany);
+app.use("/api/invoices",routerInvoices);
 
 app.use("/api/users", routerUsers);
 

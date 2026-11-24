@@ -87,7 +87,7 @@ export interface Customer {
 export type InvoiceStatus = "draft" | "pending" | "paid" | "overdue" | "cancelled";
 
 export interface Invoice {
-  id: string;
+  _id: string;
   companyId: string;
   invoiceNumber: string; // "TV-00001"
   customerId: string;

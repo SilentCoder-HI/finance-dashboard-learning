@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-table";
 import { Edit } from "lucide-react";
 import ManageUserModal from "../../components/ManageUserModal";
-import { useAppSelector } from "../../store";
+
 export interface User {
   _id?: string;
   id?: string;
@@ -29,7 +29,7 @@ const features = tableFeatures({
 
 
 export default function UsersPage() {
-  const me = useAppSelector((state) => state.auth.user && state.auth.isAuthenticated)
+
   const [user, setUser] = useState<User[]>([])
   const [loading, setloading] = useState(true)
   const [error, setError] = useState("")

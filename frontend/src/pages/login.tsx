@@ -13,7 +13,6 @@ import {
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { setUser, useAppDispatch, type AuthUser, type Role } from '../store/store';
 import { useNavigate } from 'react-router-dom';
-import { dummyUsers } from '../data/dummyUser';
 
 
 export default function AuthForm() {
@@ -21,16 +20,9 @@ export default function AuthForm() {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [demoRole, setDemoRole] = useState<'superadmin' | 'admin' | 'accountant' | 'viewer'>('viewer');
     const [error, setError] = useState('');
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
-
-    const handleDummyLogin = () => {
-        const picked = dummyUsers.find((u) => u.role === demoRole) ?? dummyUsers[3];
-        dispatch(setUser(picked));
-        navigate('/dashboard', { replace: true });
-    };
 
     const toggleMode = () => {
         setIsLogin((prev) => !prev);
@@ -180,30 +172,6 @@ export default function AuthForm() {
                             sx={{ mt: 3, mb: 2, borderRadius: 2 }}
                         >
                             {isLogin ? 'Login' : 'Register'}
-                        </Button>
-
-                        <Box sx={{ mb: 2 }}>
-                            <Typography variant="caption" color="text.secondary">Demo role</Typography>
-                            <select
-                                value={demoRole}
-                                onChange={(e) => setDemoRole(e.target.value as any)}
-                                style={{ width: '100%', padding: 8, borderRadius: 8 }}
-                            >
-                                <option value="superadmin">superadmin</option>
-                                <option value="admin">admin</option>
-                                <option value="accountant">accountant</option>
-                                <option value="viewer">viewer</option>
-                            </select>
-                        </Box>
-                        <Button
-                            type="button"
-                            fullWidth
-                            variant="outlined"
-                            size="large"
-                            sx={{ mb: 2, borderRadius: 2 }}
-                            onClick={handleDummyLogin}
-                        >
-                            Continue as Dummy User
                         </Button>
 
                         <Box>

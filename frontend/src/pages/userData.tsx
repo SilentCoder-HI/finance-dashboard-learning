@@ -1,5 +1,5 @@
 import { Box, Chip, FormControl, InputLabel, MenuItem, Paper, Select, Table, TableBody, TableCell, TableHead, TableRow, Typography, type SelectChangeEvent } from '@mui/material';
-import { invoices } from '../data/invoices';
+const invoices: any[] = [];
 import { MetricCard } from '../components/ui/cards';
 import { useMemo, useState } from 'react';
 

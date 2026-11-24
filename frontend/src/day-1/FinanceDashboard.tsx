@@ -27,7 +27,6 @@ import {
   useTable,
 } from '@tanstack/react-table';
 
-import { invoices } from '../data/invoices';
 import type { Invoice } from '../types/invoice';
 import { CustomerMixChart } from './charts/CustomerMixChart';
 import { RevenueChart } from './charts/RevenueChart';
@@ -47,7 +46,7 @@ export function FinanceDashboardDay1() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
 
-  const data = useMemo<Invoice[]>(() => invoices, []);
+  const data = useMemo<Invoice[]>(() => [], []);
 
   const columns = useMemo(
     () => [
