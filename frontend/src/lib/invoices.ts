@@ -43,16 +43,18 @@ export const handleInvoice = async ({
   paidDate,
 }: HandleInvoiceProps) => {
   if (!id) throw new Error("Invoice id is required");
+  console.log(action,method)
 
   switch (action) {
     case "status":
       return request(`/api/invoices/${id}/status`, method, { id, status });
-
     case "payment":
-      return request(`/api/invoices/`, method, { id, paidAmount, paidDate });
+      return request(`/api/invoices/${id}/payment`, method, { id, paidAmount, paidDate, });
     case "delete":
       return request(`/api/invoices/${id}`, method);
     case "update":
+      return request(`/api/invoices/${id}/update`, method, { id, paidDate, status });
+
     default: {
       const results: unknown[] = [];
 

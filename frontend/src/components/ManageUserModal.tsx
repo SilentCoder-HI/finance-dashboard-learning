@@ -3,7 +3,7 @@ import { useAppSelector } from "../store/store";
 import type { UserListItem } from "../types";
 import { hasPermission } from "../utils/permissions";
 import { handleUser } from "../lib/usermanagement";
-// ---- permission catalog (same names as backend/src/permissions.ts) ----
+
 const GROUPS: { resource: string; label: string; actions: string[] }[] = [
   { resource: "dashboard", label: "Dashboard", actions: ["read"] },
   { resource: "invoice", label: "Invoices", actions: ["read", "write", "delete"] },
@@ -59,13 +59,11 @@ export default function ManageUserModal({ user, onClose, onSaved }: Props) {
   const me = useAppSelector((s) => s.auth.user);
   const myPerms = me?.permissions ?? [];
 
-  // start from the user's real status (was hardcoded true before)
   const [active, setActive] = useState<boolean>(user.isActive);
   const userP = user.permissionOverrides
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  // close on Escape
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -94,7 +92,6 @@ export default function ManageUserModal({ user, onClose, onSaved }: Props) {
   const canManage = hasPermission(myPerms, "user:manage-permissions");
   const canDelete = hasPermission(myPerms, "user:delete") && !isSelf && !targetIsSuperadmin;
   const readOnly = !canManage || isSelf || targetIsSuperadmin;
-  // ---- single source of truth: everything this modal edits ----
   const form = useMemo(
     () => ({
       userId: user._id,
@@ -111,7 +108,6 @@ export default function ManageUserModal({ user, onClose, onSaved }: Props) {
       const next = new Set(prev);
       if (next.has(perm)) {
         next.delete(perm);
-        // removing read removes everything else for that resource
         if (action === "read") {
           GROUPS.find((g) => g.resource === resource)?.actions.forEach((a) =>
             next.delete(`${resource}:${a}`)
@@ -119,7 +115,6 @@ export default function ManageUserModal({ user, onClose, onSaved }: Props) {
         }
       } else {
         next.add(perm);
-        // write/delete/export need read
         if (action !== "read") {
           const readPerm = `${resource}:read`;
           if (GROUPS.find((g) => g.resource === resource)?.actions.includes("read")) {
@@ -153,7 +148,6 @@ export default function ManageUserModal({ user, onClose, onSaved }: Props) {
     if (permissionsChanged) return "permissions";
   }
 
-  // sends the complete form to handleUser
   async function save() {
     const action = getChangeType(active, user, savedEffectives, draft)
 
@@ -185,7 +179,6 @@ export default function ManageUserModal({ user, onClose, onSaved }: Props) {
         role="dialog"
         aria-modal="true"
       >
-        {/* header: user info */}
         <div className="flex items-start justify-between border-b px-5 py-4">
           <div>
             <h2 className="text-lg font-semibold">{user.name}</h2>
@@ -213,7 +206,6 @@ export default function ManageUserModal({ user, onClose, onSaved }: Props) {
           </button>
         </div>
 
-        {/* status switch */}
         <div className="flex items-start justify-between border-b px-5 py-4">
           <h2>Active</h2>
 
@@ -235,7 +227,6 @@ export default function ManageUserModal({ user, onClose, onSaved }: Props) {
           </button>
         </div>
 
-        {/* body: permission table */}
         <div className="flex-1 overflow-y-auto px-5 py-3">
           <>
             {readOnly && (
@@ -265,7 +256,6 @@ export default function ManageUserModal({ user, onClose, onSaved }: Props) {
                           const perm = `${g.resource}:${a}`;
                           const checked = draft.has(perm);
                           const iHoldIt = hasPermission(myPerms, perm);
-                          // cannot grant what you do not hold yourself
                           const disabled = readOnly || (!checked && !iHoldIt);
                           const granted = grantSet.has(perm);
                           const blocked = denySet.has(perm);
@@ -311,12 +301,10 @@ export default function ManageUserModal({ user, onClose, onSaved }: Props) {
           </>
         </div>
 
-        {/* footer */}
         <div className="flex items-center justify-between gap-3 border-t px-5 py-3">
           <div className="flex items-center gap-3">
             {canDelete && (
               <button
-                // onClick={deleteUser}
                 disabled={busy}
                 className="rounded border border-red-300 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
               >

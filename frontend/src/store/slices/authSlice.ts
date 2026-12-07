@@ -7,11 +7,13 @@ export type { Role, AuthUser };
 interface AuthState {
   user: AuthUser | null;
   isAuthenticated: boolean;
+  authChecked: boolean;
 }
 
 const initialState: AuthState = {
   user: null,
   isAuthenticated: false,
+  authChecked: false,
 };
 
 const authSlice = createSlice({
@@ -27,9 +29,13 @@ const authSlice = createSlice({
       state.user = null;
       state.isAuthenticated = false;
     },
+
+    setAuthChecked: (state, action: PayloadAction<boolean>) => {
+      state.authChecked = action.payload;
+    },
   },
 });
 
-export const { setUser, clearUser } = authSlice.actions;
+export const { setUser, clearUser, setAuthChecked } = authSlice.actions;
 
 export default authSlice.reducer;

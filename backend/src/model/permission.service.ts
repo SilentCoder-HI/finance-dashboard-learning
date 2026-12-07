@@ -1,4 +1,3 @@
-// backend/src/services/permission.service.ts
 import { ALL_PERMISSIONS, type Permission } from "./permissions.js";
 import type { Role } from "../model/user.js";
 
@@ -31,13 +30,11 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   ],
 };
 
-// Only the fields it needs, so it works with a Mongoose doc, a .lean() result or a plain object
 export interface PermissionSubject {
   role: Role;
   permissionOverrides?: { grant?: string[]; deny?: string[] } | null;
 }
 
-// final = role + grant - deny  (deny always wins)
 export function resolvePermissions(user: PermissionSubject): Permission[] {
   const set = new Set<Permission>(ROLE_PERMISSIONS[user.role] ?? []);
   for (const p of user.permissionOverrides?.grant ?? []) set.add(p as Permission);

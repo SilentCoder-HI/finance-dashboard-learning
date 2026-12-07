@@ -25,10 +25,13 @@ export const verifyJwt = (req: AuthenticatedRequest, res: Response, next: NextFu
     }
 
     req.user = decoded
-    
+
     next()
   }
   catch (e) {
-
+    return res.status(401).json({
+      success: false,
+      message: "Access denied. No authentication token provided."
+    });
   }
 };

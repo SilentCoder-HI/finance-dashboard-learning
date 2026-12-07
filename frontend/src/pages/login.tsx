@@ -13,6 +13,7 @@ import {
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { setUser, useAppDispatch, type AuthUser, type Role } from '../store/store';
 import { useNavigate } from 'react-router-dom';
+import { broadcast } from '../features/auth/authChannel';
 
 
 export default function AuthForm() {
@@ -36,7 +37,6 @@ export default function AuthForm() {
         event.preventDefault();
         setError('');
 
-        // Basic validation
         if (isLogin) {
             if (!email.trim() || !password.trim()) {
                 setError('Please fill in all required fields.');
@@ -61,7 +61,7 @@ export default function AuthForm() {
             const res = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                credentials: 'include', // <--- 2. CRUCIAL: Required to accept cookies across different ports!
+                credentials: 'include',
                 body: JSON.stringify(payload),
             });
 
@@ -89,6 +89,7 @@ export default function AuthForm() {
                 isActive: incoming.isActive ?? true,
                 permissions : incoming.permissions,
             } as AuthUser));
+            if (isLogin) broadcast('LOGIN');
             navigate('/dashboard', { replace: true });
         } catch (err) {
             setError('Network error: ' + String(err));

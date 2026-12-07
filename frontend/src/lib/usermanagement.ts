@@ -48,9 +48,6 @@ export const handleUser = async ({
             if (permissions !== undefined) {
                 results.push(await request(`/api/users/${userId}/permissions`, method, { permissions }));
             }
-            // if (data) {
-            //     results.push(await request(`/api/users/${userId}`, method, data));
-            // }
             return results;
         }
         default:

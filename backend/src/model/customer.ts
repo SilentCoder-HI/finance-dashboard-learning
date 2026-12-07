@@ -1,4 +1,3 @@
-// backend/src/model/customer.ts
 import { Schema, model, type InferSchemaType } from "mongoose";
 
 const customerSchema = new Schema(

@@ -1,4 +1,3 @@
-// backend/src/model/index.ts  (optional: one import for all models)
 export { Company } from "./company.js";
 export { User, ROLES, type Role } from "./user.js";
 export { Customer } from "./customer.js";

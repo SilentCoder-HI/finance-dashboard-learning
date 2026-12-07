@@ -19,8 +19,6 @@ export type NavItem = {
     roles: Role[];
 };
 
-// Single source of truth for the sidebar AND the route guard.
-// The sidebar renders: config.filter((item) => item.roles.includes(user.role))
 export const navConfig: NavItem[] = [
     { path: "/", label: "Overview", icon: LayoutGrid, roles: ["superadmin", "admin", "accountant", "viewer"] },
     { path: "/invoices", label: "Invoices", icon: Receipt, roles: ["superadmin", "admin", "accountant", "viewer"] },

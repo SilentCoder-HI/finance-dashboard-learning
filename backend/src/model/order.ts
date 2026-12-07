@@ -1,4 +1,3 @@
-// backend/src/model/order.ts  (for order:read / order:write permissions)
 import { Schema, model, type InferSchemaType } from "mongoose";
 
 export const ORDER_STATUSES = ["new", "processing", "shipped", "delivered", "cancelled"] as const;
@@ -14,10 +13,10 @@ const orderSchema = new Schema(
       {
         name: { type: String, required: true },
         quantity: { type: Number, required: true, min: 1 },
-        unitPrice: { type: Number, required: true }, // INTEGER, minor units
+        unitPrice: { type: Number, required: true },
       },
     ],
-    total: { type: Number, required: true }, // INTEGER, minor units
+    total: { type: Number, required: true },
     status: { type: String, enum: ORDER_STATUSES, default: "new" },
     orderDate: { type: Date, required: true },
   },

@@ -1,6 +1,6 @@
 import express from "express"
 import type { Request, Response } from "express"
-import { authRoutes } from "./auth/auth.js"
+import authRoutes from "./auth/session.routes.js"
 import cors from "cors";
 import { connectDB } from "./db/db.js";
 import routerCompany from "./modules/company/company.routes.js";

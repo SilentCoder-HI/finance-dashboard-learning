@@ -1,11 +1,7 @@
-
 import { Box } from '@mui/material'
 import { useAppSelector } from '../../store/store'
 const alluser: any[] = [];
 const invoices: any[] = [];
-// Layout only: Box components, theme colors, static placeholder text.
-// Replace the placeholders with your own data/logic.
-
 const paneSx = {
     bgcolor: 'background.paper',
     border: '1px solid',
@@ -60,8 +56,6 @@ export default function Profile() {
     const logo = user.profile.fullName.split('').map((word: string) => word.charAt(0)).join().substring(0, 1)
     return (
         <Box sx={{ maxWidth: 880, mx: 'auto', p: { xs: 2, md: 5 } }}>
-            {/* Main card */}
-
             {user && (
                 <>
 
@@ -74,7 +68,6 @@ export default function Profile() {
                             overflow: 'hidden',
                         }}
                     >
-                        {/* Cover */}
                         <Box
                             sx={{
                                 height: 170,
@@ -83,7 +76,6 @@ export default function Profile() {
                             }}
                         />
 
-                        {/* Header: avatar + name + buttons */}
                         <Box
                             sx={{
                                 px: 3,
@@ -152,7 +144,6 @@ export default function Profile() {
                             </Box>
                         </Box>
 
-                        {/* Stats */}
                         <Box
                             sx={{
                                 display: 'grid',
@@ -194,7 +185,6 @@ export default function Profile() {
                             mt: 2,
                         }}
                     >
-                        {/* About */}
                         <Box sx={paneSx}>
                             <Box component="h2" sx={headingSx}>About</Box>
                             <Box sx={{ mb: 1.5 }}>{user.company.industry}</Box>
@@ -211,7 +201,6 @@ export default function Profile() {
                             ))}
                         </Box>
 
-                        {/* Skills */}
                         <Box sx={paneSx}>
                             <Box component="h2" sx={headingSx}>
                                 Data

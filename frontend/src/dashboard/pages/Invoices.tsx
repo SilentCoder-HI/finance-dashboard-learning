@@ -76,12 +76,16 @@ export function Invoices() {
   }, []);
 
   const [revenueStats, setRevenueStats] = useState("");
-  const [totalInvoice, setTotalInvoice] = useState("");
+  const [totalInvoice, setTotalInvoice] = useState(0);
   const [all_customer_length, setAllCustomerLength] = useState("");
 
   const loadInvoices = useCallback(async () => {
     try {
-      const data = await fetchCompanyInvoices();
+      const page = pagination.pageIndex + 1;
+      const limit = pagination.pageSize;
+      const data = await fetchCompanyInvoices({ page, limit });
+      if (!isMountedRef.current) return;
+
       setInvoices(data?.Invoice ? data.Invoice : []);
       setRevenueStats(data?.RevenueStats ?? null);
       setTotalInvoice(data?.TotalInvoice ?? 0);
@@ -92,14 +96,9 @@ export function Invoices() {
         setInvoices([]);
       }
     }
-  }, []);
+  }, [pagination.pageIndex, pagination.pageSize]);
 
   useEffect(() => {
-    // if (!user || (user.role !== "superadmin" && !user.companyId)) {
-    //   setInvoices([]);
-    //   return;
-    // }
-
     loadInvoices();
   }, [user, loadInvoices]);
 
@@ -129,17 +128,27 @@ export function Invoices() {
       columnHelper.accessor("description", { header: "Description" }),
       columnHelper.accessor("amount", {
         header: "Amount",
-        cell: (info) =>
-          `$${Number(info.getValue() ?? 0).toLocaleString("en-US", {
+        cell: (info) => {
+          const rawValue = Number(info.getValue() ?? 0);
+          const dollars = rawValue / 100; // Converts cents to dollars
+
+          return `$${dollars.toLocaleString("en-US", {
             minimumFractionDigits: 2,
-          })}`,
+            maximumFractionDigits: 2,
+          })}`;
+        },
       }),
       columnHelper.accessor("paidAmount", {
         header: "Paid",
-        cell: (info) =>
-          `$${Number(info.getValue() ?? 0).toLocaleString("en-US", {
+        cell: (info) => {
+          const rawValue = Number(info.getValue() ?? 0);
+          const dollars = rawValue / 100; // Converts cents to dollars
+
+          return `$${dollars.toLocaleString("en-US", {
             minimumFractionDigits: 2,
-          })}`,
+            maximumFractionDigits: 2,
+          })}`;
+        },
       }),
       columnHelper.accessor("status", {
         header: "Status",
@@ -179,6 +188,8 @@ export function Invoices() {
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
     onPaginationChange: setPagination,
+    manualPagination: true,
+    rowCount: totalInvoice,
   });
 
   if (!user) return <Box sx={{ p: 4 }}>Please log in.</Box>;
@@ -208,7 +219,7 @@ export function Invoices() {
 
       <Box className="grid grid-cols-3 gap-9 my-10">
         <MetricCard design=" p-5" title="Total Rev" value={revenueStats} accent="black" />
-        <MetricCard design=" p-5" title="Total Invoices" value={totalInvoice} accent="black" />
+        <MetricCard design=" p-5" title="Total Invoices" value={String(totalInvoice)} accent="black" />
         <MetricCard design=" p-5" title="Total Customer" value={all_customer_length} accent="black" />
       </Box>
 

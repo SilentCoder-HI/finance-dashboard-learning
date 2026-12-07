@@ -1,4 +1,3 @@
-// backend/src/permissions.ts  (single source of truth for permission names)
 export const PERMISSIONS = {
   dashboard: ["dashboard:read"],
   invoice: ["invoice:read", "invoice:write", "invoice:delete"],

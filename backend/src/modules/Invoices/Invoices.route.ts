@@ -53,7 +53,6 @@ routerInvoices.get("/", verifyJwt, async (req: AuthenticatedRequest, res: Respon
 routerInvoices.put('/:id/status', verifyJwt, async (req: AuthenticatedRequest, res: Response) => {
     const invoice = req.params?.id;
     const { status } = req.body
-    console.log(invoice, status)
     try {
         const updatedInvoice = await Invoice.findByIdAndUpdate(
             invoice,
@@ -74,31 +73,81 @@ routerInvoices.put('/:id/status', verifyJwt, async (req: AuthenticatedRequest, r
 
     }
 })
-
-routerInvoices.delete('/:id', verifyJwt, async (req: AuthenticatedRequest, res: Response) => {
-  const invoiceId = req.params?.id;
-
-  try {
-    const deletedInvoice = await Invoice.findByIdAndDelete(invoiceId);
-
-    if (!deletedInvoice) {
-      return res.status(404).json({
-        success: false,
-        message: 'Invoice not found',
-      });
+routerInvoices.put('/:id/payment', verifyJwt, async (req: AuthenticatedRequest, res: Response) => {
+    const invoice = req.params?.id;
+    const { paidAmount } = req.body
+    try {
+        const updatedInvoice = await Invoice.findByIdAndUpdate(
+            invoice,
+            { paidAmount },
+            { returnDocument: 'after' }
+        )
+        if (!updatedInvoice) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        return res.status(200).json({
+            message: 'Invoice Payment updated successfully',
+            user: updatedInvoice,
+        });
+    }
+    catch (e) {
+        console.log(e)
     }
 
-    return res.status(200).json({
-      success: true,
-      message: 'Invoice deleted successfully',
-      data: deletedInvoice,
-    });
-  } catch (error) {
-    console.error('Error deleting invoice:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Internal server error while deleting invoice',
-    });
-  }
+})
+
+routerInvoices.put('/:id/update', verifyJwt, async (req: AuthenticatedRequest, res: Response) => {
+    const invoice = req.params?.id;
+    const { paidDate, status } = req.body
+    try {
+        const updatedInvoice = await Invoice.findByIdAndUpdate(
+            invoice,
+            { paidDate, status },
+            { returnDocument: 'after' }
+        )
+        if (!updatedInvoice) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        return res.status(200).json({
+            message: 'Invoice updated successfully',
+            user: updatedInvoice,
+        });
+    }
+    catch (e) {
+        console.log(e)
+    }
+})
+
+routerInvoices.delete('/:id', verifyJwt, async (req: AuthenticatedRequest, res: Response) => {
+    const invoiceId = req.params?.id;
+
+    try {
+        const deletedInvoice = await Invoice.findByIdAndDelete(invoiceId);
+
+        if (!deletedInvoice) {
+            return res.status(404).json({
+                success: false,
+                message: 'Invoice not found',
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Invoice deleted successfully',
+            data: deletedInvoice,
+        });
+    } catch (error) {
+        console.error('Error deleting invoice:', error);
+        return res.status(500).json({
+            success: false,
+            message: 'Internal server error while deleting invoice',
+        });
+    }
 });
+
+
+
+
+
+
 export default routerInvoices;

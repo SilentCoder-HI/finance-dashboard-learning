@@ -1,4 +1,3 @@
-// users.routes.ts - simple Express routes (dummy)
 import { verifyJwt, type AuthenticatedRequest } from "@/middleware/verifyJWT.js";
 import { User } from "@/model/user.js";
 import { Router, type Response } from "express";

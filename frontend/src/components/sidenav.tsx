@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store';
 import { clearUser } from '../store/store';
 import { hasPermission } from '../types';
+import { logoutRequest } from '../features/auth/api/sessionApi';
+import { broadcast } from '../features/auth/authChannel';
 
 export type PageId =
   | 'overview'
@@ -76,8 +78,10 @@ export default function Sidenav({ activePage, setActivePage }: SidenavProps) {
   const user = useAppSelector((state) => state.auth.user);
   const can = (permission: string) =>
     hasPermission(user?.permissions ?? [], permission);
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await logoutRequest();
     dispatch(clearUser());
+    broadcast('LOGOUT');
     navigate('/login', { replace: true });
   };
 

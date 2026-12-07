@@ -1,4 +1,3 @@
-// backend/src/model/invoice.ts
 import { Schema, model, type InferSchemaType } from "mongoose";
 
 export const INVOICE_STATUSES = ["draft", "pending", "paid", "overdue", "cancelled"] as const;
@@ -9,10 +8,10 @@ const invoiceSchema = new Schema(
     companyId: { type: Schema.Types.ObjectId, ref: "Company", required: true },
     invoiceNumber: { type: String, required: true },
     customerId: { type: Schema.Types.ObjectId, ref: "Customer", required: true },
-    customerName: { type: String, required: true }, // denormalised for table search
+    customerName: { type: String, required: true },
     description: String,
-    amount: { type: Number, required: true }, // INTEGER, minor units (cents)
-    paidAmount: { type: Number, default: 0 }, // INTEGER, minor units
+    amount: { type: Number, required: true },
+    paidAmount: { type: Number, default: 0 },
     status: { type: String, enum: INVOICE_STATUSES, required: true },
     issueDate: { type: Date, required: true },
     dueDate: { type: Date, required: true },

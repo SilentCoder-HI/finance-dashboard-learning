@@ -10,9 +10,7 @@ export const connectDB = async () => {
       try {
         process.loadEnvFile(p);
         break;
-      } catch {
-        // try next location
-      }
+      } catch {}
     }
     const uri = process.env.MONGODB_URI;
     if (!uri) {
